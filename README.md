@@ -1,125 +1,66 @@
-# EX-NO-11-ELLIPTIC-CURVE-CRYPTOGRAPHY-ECC
+# EX-NO-10-Diffie-Hellman-Key-Exchange-Algorithm
 ## Name: M. Sathyanarayanan
 ## Register no.: 212224040300
 
-## Aim:
-To Implement ELLIPTIC CURVE CRYPTOGRAPHY(ECC)
+## AIM:
+To Implement Diffie Hellman Key Exchange Algorithm 
 
+## Algorithm:
 
-## ALGORITHM:
+1. Diffie-Hellman Key Exchange is used for securely sharing a secret key between two parties over an insecure channel.
 
-1. Elliptic Curve Cryptography (ECC) is a public-key cryptography technique based on the algebraic structure of elliptic curves over finite fields.
+2. Initialization: Agree on a large prime number \( p \) and a primitive root \( g \) modulo \( p \) (both are public values).
 
-2. Initialization:
-   - Select an elliptic curve equation \( y^2 = x^3 + ax + b \) with parameters \( a \) and \( b \), along with a large prime \( p \) (defining the finite field).
-   - Choose a base point \( G \) on the curve, which will be used for generating public keys.
+3. Key Exchange Process: 
+   - Each party selects a private key and calculates their public key using the formula \( g^{\text{private key}} \mod p \).
+   - Each party then shares their public key with the other.
 
-3. Key Generation:
-   - Each party selects a private key \( d \) (a random integer).
-   - Calculate the public key as \( Q = d \times G \) (using elliptic curve point multiplication).
+4. Secret Key Computation: 
+   - Each party computes the shared secret key using the received public key and their own private key.
 
-4. Encryption and Decryption:
-   - Encryption: The sender uses the recipient’s public key and the base point \( G \) to encode the message.
-   - Decryption: The recipient uses their private key to decode the message and retrieve the original plaintext.
-
-5. Security: ECC’s security relies on the Elliptic Curve Discrete Logarithm Problem (ECDLP), making it highly secure with shorter key lengths compared to traditional methods like RSA.
+5. Security: The difficulty of computing discrete logarithms ensures that the shared key remains secure even if public values are intercepted.
 
 ## Program:
-````
+```
+#include <math.h> 
 #include <stdio.h>
-typedef struct {
-    long long int x, y;
-} Point;
-
-long long int modInverse(long long int a, long long int m) {
-    long long int m0 = m, t, q;
-    long long int x0 = 0, x1 = 1;
-    if (m == 1) return 0;
-    while (a > 1) {
-        q = a / m;
-        t = m;
-        m = a % m, a = t;
-        t = x0;
-        x0 = x1 - q * x0;
-        x1 = t;
-    }
-    if (x1 < 0) x1 += m0;
-    return x1;
+long long int power(long long int a, long long int b, long long int P)
+{
+    if (b == 1) 
+        return a;
+    else
+        return (((long long int)pow(a, b)) % P);
 }
 
-Point pointAddition(Point P, Point Q, long long int a, long long int p) {
-    Point R;
-    long long int lambda;
-    
-    if (P.x == Q.x && P.y == Q.y) {
-        lambda = (3 * P.x * P.x + a) * modInverse(2 * P.y, p) % p;
-    } else { 
-        lambda = (Q.y - P.y) * modInverse(Q.x - P.x, p) % p;
-    }
-
-    R.x = (lambda * lambda - P.x - Q.x) % p;
-    R.y = (lambda * (P.x - R.x) - P.y) % p;
-    
-    R.x = (R.x + p) % p;
-    R.y = (R.y + p) % p;
-
-    return R;
-}
-
-Point scalarMultiplication(Point P, long long int k, long long int a, long long int p) {
-    Point result = P;
-    k--;
-    while (k > 0) {
-        result = pointAddition(result, P, a, p);
-        k--;
-    }
-
-    return result;
-}
-
-int main() {
-    long long int p, a, b, privateA, privateB;
-    Point G, publicA, publicB, sharedSecretA, sharedSecretB;
-
-    printf("Enter the prime number (p): ");
-    scanf("%lld", &p);
-    printf("Enter the curve parameters (a and b) for equation y^2 = x^3 + ax + b: ");
-    scanf("%lld %lld", &a, &b);
-    printf("Enter the base point G (x and y): ");
-    scanf("%lld %lld", &G.x, &G.y);
-
-    printf("Enter Alice's private key: ");
-    scanf("%lld", &privateA);
-    printf("Enter Bob's private key: ");
-    scanf("%lld", &privateB);
-
-    publicA = scalarMultiplication(G, privateA, a, p); 
-    publicB = scalarMultiplication(G, privateB, a, p); 
-
-    printf("Alice's public key: (%lld, %lld)\n", publicA.x, publicA.y);
-    printf("Bob's public key: (%lld, %lld)\n", publicB.x, publicB.y);
-
-    sharedSecretA = scalarMultiplication(publicB, privateA, a, p); 
-    sharedSecretB = scalarMultiplication(publicA, privateB, a, p); 
-
-    printf("Shared secret computed by Alice: (%lld, %lld)\n", sharedSecretA.x, sharedSecretA.y);
-    printf("Shared secret computed by Bob: (%lld, %lld)\n", sharedSecretB.x, sharedSecretB.y);
-
-    if (sharedSecretA.x == sharedSecretB.x && sharedSecretA.y == sharedSecretB.y) {
-        printf("Key exchange successful. Both shared secrets match!\n");
-    } else {
-        printf("Key exchange failed. Shared secrets do not match.\n");
-    }
-
+int main(){
+    long long int P, G, x, a, y, b, ka, kb;
+    printf("\n**Diffie-Hellman Key Exchange algorithm\n\n"); 
+    printf("\n\nEnter the value of P: ");
+    scanf("%lld",&P); 
+    printf("The value of P: %lld\n", P);
+    printf("Enter the value of G (Primitive root of P): "); 
+    scanf("%lld",&G);
+    printf("The value of G: %lld\n\n", G);
+    printf("The private key a for Ragul : %lld\n", a); 
+    x = power(G, a, P); 
+    b = 3;  
+    printf("The private key b for Vishal : %lld\n\n", b); 
+    y = power(G, b, P);
+    ka = power(y, a, P); 
+    kb = power(x, b, P); 
+    printf("Secret key for the Ragul is : %lld\n", ka); 
+    printf("Secret Key for the Vishal is : %lld\n", kb);
     return 0;
-}
-````
+}  
+
+```
 
 
 ## Output:
+<img width="586" height="480" alt="image" src="https://github.com/user-attachments/assets/446bab6b-95ec-4b62-a9cf-e0f24843933d" />
 
-<img width="895" height="342" alt="image" src="https://github.com/user-attachments/assets/2862b4f3-391e-4a95-9bf1-ace17b46f6be" />
 
 ## Result:
-The program is executed successfully
+  The program is executed successfully
+
 
